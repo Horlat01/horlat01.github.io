@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NairaFlow — Payments & Risk Dashboard</title>
+<meta name="description" content="Interactive fintech dashboard: payments growth, channel reliability, fraud, retention, credit risk and customer segments.">
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-0: #f4f3ef;
+    --surface-1: #fcfcfb;
+    --border: #e4e2dc;
+    --grid: #ebeae5;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #7a7974;
+    --series-1: #2a78d6;
+    --series-2: #eb6834;
+    --deemph: #cfcdc6;
+    --good: #0b7a0b;
+    --bad: #c23434;
+    --area: rgba(42,120,214,.10);
+    --seq: #cde2fb,#b7d3f6,#9ec5f4,#86b6ef,#6da7ec,#5598e7,#3987e5,#2a78d6,#256abf,#1c5cab,#184f95,#104281,#0d366b;
+    --ord: #86b6ef,#5598e7,#2a78d6,#1c5cab,#104281;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --surface-0: #121211; --surface-1: #1a1a19; --border: #2d2d2a; --grid: #2a2a27;
+      --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #94938b;
+      --series-1: #3987e5; --series-2: #d95926; --deemph: #4a4a46;
+      --good: #3fbf3f; --bad: #ef6b6b; --area: rgba(57,135,229,.14);
+      --ord: #184f95,#1c5cab,#2a78d6,#5598e7,#86b6ef;
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --surface-0: #121211; --surface-1: #1a1a19; --border: #2d2d2a; --grid: #2a2a27;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #94938b;
+    --series-1: #3987e5; --series-2: #d95926; --deemph: #4a4a46;
+    --good: #3fbf3f; --bad: #ef6b6b; --area: rgba(57,135,229,.14);
+    --ord: #184f95,#1c5cab,#2a78d6,#5598e7,#86b6ef;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh; padding: 28px clamp(14px, 3vw, 40px) 48px; }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  header.top { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; }
+  h1 { font-size: 22px; font-weight: 650; margin: 0 0 4px; letter-spacing: -.01em; }
+  .sub { color: var(--text-secondary); font-size: 13px; margin: 0; }
+  .filters { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-1); }
+  .seg button { border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 13px; padding: 7px 12px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); }
+  select, .btn { font: inherit; font-size: 13px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); cursor: pointer; }
+  label.f { font-size: 12px; color: var(--text-muted); display: flex; gap: 6px; align-items: center; }
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 14px; }
+  @media (max-width: 1000px) { .kpis { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 560px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .tile .lbl { font-size: 12px; color: var(--text-secondary); }
+  .tile .val { font-size: 24px; font-weight: 650; margin: 6px 0 2px; letter-spacing: -.01em; }
+  .tile .dl { font-size: 12px; color: var(--text-muted); }
+  .dl .up-good, .dl .down-good { color: var(--good); font-weight: 600; }
+  .dl .up-bad, .dl .down-bad { color: var(--bad); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px 12px; min-width: 0; }
+  .card.wide { grid-column: 1 / -1; }
+  .card h2 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
+  .card .note { font-size: 12px; color: var(--text-secondary); margin: 0 0 10px; }
+  .card .insight { font-size: 12.5px; color: var(--text-primary); background: var(--surface-0); border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
+  .chart { width: 100%; position: relative; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-secondary); margin: 2px 0 6px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  svg text { font-family: inherit; }
+  .axis text { fill: var(--text-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .lbltext { fill: var(--text-secondary); font-size: 11px; }
+  .val-lbl { fill: var(--text-primary); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #tip { position: fixed; pointer-events: none; z-index: 10; background: var(--text-primary); color: var(--surface-1); font-size: 12px; line-height: 1.45; padding: 8px 10px; border-radius: 8px; opacity: 0; transition: opacity .08s; max-width: 260px; box-shadow: 0 4px 16px rgba(0,0,0,.18); }
+  #tip b { font-weight: 650; }
+  details.tbl { margin-top: 6px; font-size: 12px; color: var(--text-secondary); }
+  details.tbl summary { cursor: pointer; color: var(--text-muted); }
+  details.tbl table { border-collapse: collapse; margin-top: 6px; width: 100%; font-variant-numeric: tabular-nums; }
+  details.tbl th, details.tbl td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--grid); }
+  details.tbl th:first-child, details.tbl td:first-child { text-align: left; }
+  footer { margin-top: 22px; font-size: 12px; color: var(--text-muted); }
+  footer a { color: var(--text-secondary); }
+  .hit { fill: transparent; cursor: default; }
+  .heat-cell:hover { stroke: var(--text-primary); stroke-width: 1.5; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>NairaFlow · Payments &amp; Risk Dashboard</h1>
+      <p class="sub">Fictional Nigerian fintech · synthetic data · Nov 2025 – Oct 2026 · <span id="asof"></span></p>
+    </div>
+    <div class="filters" role="group" aria-label="Filters">
+      <div class="seg" id="period" role="group" aria-label="Period">
+        <button data-w="3" aria-pressed="false">Last 3M</button>
+        <button data-w="6" aria-pressed="false">Last 6M</button>
+        <button data-w="12" aria-pressed="true">12M</button>
+      </div>
+      <label class="f">Channel
+        <select id="channel" aria-label="Channel">
+          <option>All</option><option>App</option><option>USSD</option><option>POS</option><option>Web</option>
+        </select>
+      </label>
+      <button class="btn" id="theme" title="Toggle light/dark" aria-label="Toggle light or dark theme">◐ Theme</button>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis" aria-label="Key metrics"></section>
+
+  <section class="grid">
+    <article class="card">
+      <h2>Total payment value (TPV) by month</h2>
+      <p class="note">Successful transactions only · respects period &amp; channel filters</p>
+      <div class="chart" id="c-tpv"></div>
+      <details class="tbl"><summary>View data table</summary><div id="t-tpv"></div></details>
+    </article>
+
+    <article class="card">
+      <h2>Failure rate by channel</h2>
+      <p class="note">% of transactions that failed · selected channel highlighted</p>
+      <div class="chart" id="c-fail"></div>
+      <div class="insight" id="i-fail"></div>
+      <details class="tbl"><summary>View data table</summary><div id="t-fail"></div></details>
+    </article>
+
+    <article class="card">
+      <h2>Transaction mix</h2>
+      <p class="note">Share of transaction count by type</p>
+      <div class="chart" id="c-mix"></div>
+      <details class="tbl"><summary>View data table</summary><div id="t-mix"></div></details>
+    </article>
+
+    <article class="card">
+      <h2>Fraud rate by hour of day</h2>
+      <p class="note">% of transactions flagged as fraud · local time (WAT)</p>
+      <div class="chart" id="c-hour"></div>
+      <div class="insight" id="i-hour"></div>
+      <details class="tbl"><summary>View data table</summary><div id="t-hour"></div></details>
+    </article>
+
+    <article class="card wide">
+      <h2>Customer retention by signup cohort</h2>
+      <p class="note">% of each monthly signup cohort that transacted N months after joining · all channels</p>
+      <div class="chart" id="c-cohort"></div>
+      <div class="insight">Roughly <b>1 in 3</b> new users is gone after the first month, and only <b>~18%</b> are still active at month 6. Onboarding and the first-30-day experience are the biggest retention lever.</div>
+      <details class="tbl"><summary>View data table</summary><div id="t-cohort"></div></details>
+    </article>
+
+    <article class="card">
+      <h2>Loan risk by credit-score band</h2>
+      <p class="note">Default rate (matured loans) vs PAR30 · whole loan book</p>
+      <div class="chart" id="c-loan"></div>
+      <div class="insight">Default risk is <b>7.8× higher</b> below 550 than at 700+, yet pricing differs by only ~3 points a month. Low-score loans are underpriced.</div>
+      <details class="tbl"><summary>View data table</summary><div id="t-loan"></div></details>
+    </article>
+
+    <article class="card">
+      <h2>Customer segments (RFM)</h2>
+      <p class="note">Share of customers vs share of TPV · recency, frequency, monetary scoring</p>
+      <div class="chart" id="c-rfm"></div>
+      <div class="insight"><b>Champions</b> are ~17% of users but drive ~42% of TPV. <b>At Risk</b> users hold a quarter of TPV, so a win-back campaign is the priority.</div>
+      <details class="tbl"><summary>View data table</summary><div id="t-rfm"></div></details>
+    </article>
+  </section>
+
+  <footer>
+    Built by <b>Abdullah Olatunji</b> · vanilla JS + SVG, no chart library · data prepared with Python (<code>prepare_data.py</code>) ·
+    <a href="https://github.com/horlat01/fintech-payments-dashboard">Source on GitHub</a>
+  </footer>
+</div>
+<div id="tip" role="tooltip"></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+const D = window.DASH_DATA;
+const state = { w: 12, ch: "All" };
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const css = n => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(n).trim();
+
+// ---------- formatting
+const naira = v => {
+  const a = Math.abs(v);
+  if (a >= 1e9) return "₦" + (v / 1e9).toFixed(2) + "bn";
+  if (a >= 1e6) return "₦" + (v / 1e6).toFixed(1) + "m";
+  if (a >= 1e3) return "₦" + (v / 1e3).toFixed(0) + "k";
+  return "₦" + Math.round(v);
+};
+const num = v => v >= 1e4 ? (v / 1e3).toFixed(1) + "K" : v.toLocaleString("en-US");
+const pct = (v, d = 1) => v.toFixed(d) + "%";
+const mlabel = m => new Date(m + "-01T00:00:00").toLocaleString("en-US", { month: "short" }) + (m.endsWith("-01") || m.endsWith("-11") ? " ’" + m.slice(2, 4) : "");
+const mlong = m => new Date(m + "-01T00:00:00").toLocaleString("en-US", { month: "long", year: "numeric" });
+
+// ---------- tooltip
+const tip = $("#tip");
+function showTip(html, ev) {
+  tip.innerHTML = html; tip.style.opacity = 1;
+  const pad = 14, r = tip.getBoundingClientRect();
+  let x = ev.clientX + pad, y = ev.clientY + pad;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - pad;
+  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - pad;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => tip.style.opacity = 0;
+
+// ---------- svg helpers
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function svgFor(container, h) {
+  container.innerHTML = "";
+  const w = Math.max(280, container.clientWidth);
+  const svg = el("svg", { width: w, height: h, viewBox: `0 0 ${w} ${h}`, role: "img" }, container);
+  return [svg, w];
+}
+// path for a bar with 4px rounded data-end, square at baseline
+function barPath(x, y, w, h, dir) {
+  const r = Math.min(4, w / 2, Math.abs(h));
+  if (h <= 0.5) return "";
+  if (dir === "up") return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+  // right
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+}
+function niceStep(v) {
+  const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+}
+// round a max up to a clean multiple of a clean step (4 ticks)
+function niceMax(v) { if (v <= 0) return 1; const st = niceStep(v / 4); return Math.ceil(v / st - 1e-9) * st; }
+const stepDecimals = st => { const s = String(+st.toPrecision(6)); return s.includes(".") ? s.split(".")[1].length : 0; };
+function yAxis(svg, m, w, h, max, fmt) {
+  const g = el("g", { class: "axis" }, svg);
+  const st = niceStep(max / 4), ticks = Math.round(max / st);
+  for (let i = 0; i <= ticks; i++) {
+    const v = max * i / ticks, y = m.t + (h - m.t - m.b) * (1 - i / ticks);
+    el("line", { x1: m.l, x2: w - m.r, y1: y, y2: y, stroke: css("--grid"), "stroke-width": 1, "shape-rendering": "crispEdges" }, g);
+    const t = el("text", { x: m.l - 8, y: y + 4, "text-anchor": "end" }, g); t.textContent = fmt(v, stepDecimals(st));
+  }
+}
+function table(id, head, rows) {
+  $(id).innerHTML = "<table><thead><tr>" + head.map(h => `<th>${h}</th>`).join("") + "</tr></thead><tbody>" +
+    rows.map(r => "<tr>" + r.map(c => `<td>${c}</td>`).join("") + "</tr>").join("") + "</tbody></table>";
+}
+
+// ---------- data slices
+const win = () => D.months.slice(-state.w);
+const prevWin = () => state.w * 2 <= D.months.length ? D.months.slice(-2 * state.w, -state.w) : null;
+function sumMonths(ch, ms) {
+  const o = { txns: 0, okn: 0, tpv: 0, rev: 0, failed: 0, fraud: 0, fraudVal: 0 };
+  if (!ms) return null;
+  D.monthly[ch].filter(r => ms.includes(r.m)).forEach(r => { for (const k in o) o[k] += r[k]; });
+  return o;
+}
+
+// ---------- KPI tiles
+function renderKpis() {
+  const cur = sumMonths(state.ch, win()), prev = sumMonths(state.ch, prevWin());
+  const au = D.activeUsers[state.ch][String(state.w)];
+  const defs = [
+    ["Total payment value", naira(cur.tpv), cur.tpv, prev && prev.tpv, true, "rel"],
+    ["Transactions", num(cur.txns), cur.txns, prev && prev.txns, true, "rel"],
+    ["Active customers", num(au[0]), au[0], au[1], true, "rel"],
+    ["Success rate", pct(100 * cur.okn / cur.txns), 100 * cur.okn / cur.txns,
+      prev && 100 * prev.okn / prev.txns, true, "pp"],
+    ["Fee revenue", naira(cur.rev), cur.rev, prev && prev.rev, true, "rel"],
+    ["Fraud rate", pct(100 * cur.fraud / cur.txns, 2), 100 * cur.fraud / cur.txns,
+      prev && 100 * prev.fraud / prev.txns, false, "pp"],
+  ];
+  $("#kpis").innerHTML = defs.map(([lbl, val, c, p, upGood, mode]) => {
+    let d = `<span>full-year view</span>`;
+    if (p != null && p !== 0) {
+      const diff = mode === "rel" ? 100 * (c - p) / p : c - p;
+      const up = diff >= 0, good = up === upGood;
+      const s = (up ? "▲ +" : "▼ ") + (mode === "rel" ? diff.toFixed(1) + "%" : diff.toFixed(2) + " pp");
+      d = `<span class="${up ? "up" : "down"}-${good ? "good" : "bad"}">${s}</span> vs prior ${state.w}M`;
+    }
+    return `<div class="tile"><div class="lbl">${lbl}</div><div class="val">${val}</div><div class="dl">${d}</div></div>`;
+  }).join("");
+}
+
+// ---------- TPV line
+function renderTpv() {
+  const ms = win(), rows = D.monthly[state.ch].filter(r => ms.includes(r.m));
+  const c = $("#c-tpv"), H = 240, m = { t: 16, r: 64, b: 28, l: 58 };
+  const [svg, W] = svgFor(c, H);
+  const max = niceMax(Math.max(...rows.map(r => r.tpv)) * 1.08);
+  yAxis(svg, m, W, H, max, v => v === 0 ? "0" : "₦" + Math.round(v / 1e6) + "m");
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const x = i => m.l + (rows.length === 1 ? iw / 2 : iw * i / (rows.length - 1));
+  const y = v => m.t + ih * (1 - v / max);
+  const pts = rows.map((r, i) => [x(i), y(r.tpv)]);
+  el("path", { d: `M${pts[0][0]},${m.t + ih}` + pts.map(p => `L${p[0]},${p[1]}`).join("") + `L${pts.at(-1)[0]},${m.t + ih}Z`, fill: css("--area") }, svg);
+  el("path", { d: "M" + pts.map(p => p.join(",")).join("L"), fill: "none", stroke: css("--series-1"), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+  const g = el("g", { class: "axis" }, svg);
+  const step = rows.length > 8 ? 2 : 1;
+  rows.forEach((r, i) => { if (i % step === 0 || i === rows.length - 1) { const t = el("text", { x: x(i), y: H - 8, "text-anchor": "middle" }, g); t.textContent = mlabel(r.m); } });
+  // end label + dot
+  const last = pts.at(-1);
+  el("circle", { cx: last[0], cy: last[1], r: 4.5, fill: css("--series-1"), stroke: css("--surface-1"), "stroke-width": 2 }, svg);
+  const lt = el("text", { x: last[0] + 8, y: last[1] + 4, class: "val-lbl" }, svg); lt.textContent = naira(rows.at(-1).tpv);
+  // crosshair
+  const cross = el("line", { y1: m.t, y2: m.t + ih, stroke: css("--text-muted"), "stroke-width": 1, opacity: 0 }, svg);
+  const dot = el("circle", { r: 5, fill: css("--series-1"), stroke: css("--surface-1"), "stroke-width": 2, opacity: 0 }, svg);
+  const hit = el("rect", { x: m.l, y: m.t, width: iw, height: ih, class: "hit" }, svg);
+  hit.addEventListener("mousemove", ev => {
+    const bx = svg.getBoundingClientRect().left, px = ev.clientX - bx;
+    let i = Math.round((px - m.l) / (iw / Math.max(1, rows.length - 1))); i = Math.max(0, Math.min(rows.length - 1, i));
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("opacity", .6);
+    dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(rows[i].tpv)); dot.setAttribute("opacity", 1);
+    const r = rows[i], prev = i > 0 ? rows[i - 1] : D.monthly[state.ch].find((_, k, a) => a[k + 1] && a[k + 1].m === r.m);
+    const mom = prev ? ` <span style="opacity:.75">(${r.tpv >= prev.tpv ? "+" : ""}${(100 * (r.tpv - prev.tpv) / prev.tpv).toFixed(1)}% MoM)</span>` : "";
+    showTip(`<b>${mlong(r.m)}</b><br>TPV ${naira(r.tpv)}${mom}<br>${r.txns.toLocaleString()} transactions<br>Revenue ${naira(r.rev)}`, ev);
+  });
+  hit.addEventListener("mouseleave", () => { cross.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); hideTip(); });
+  table("#t-tpv", ["Month", "TPV", "Transactions", "Revenue"], rows.map(r => [mlong(r.m), naira(r.tpv), r.txns.toLocaleString(), naira(r.rev)]));
+}
+
+// ---------- generic column chart
+function columns(container, items, { fmt, max, color, H = 220, labelEvery = 1, tipFn, valueLabels = true }) {
+  const m = { t: 18, r: 10, b: 28, l: 44 };
+  const [svg, W] = svgFor(container, H);
+  const mx = max || niceMax(Math.max(...items.map(d => d.v)) * 1.1);
+  yAxis(svg, m, W, H, mx, fmt);
+  const iw = W - m.l - m.r, ih = H - m.t - m.b, band = iw / items.length;
+  const bw = Math.min(24, band * 0.62);
+  const g = el("g", { class: "axis" }, svg);
+  items.forEach((d, i) => {
+    const cx = m.l + band * i + band / 2, h = ih * d.v / mx, yy = m.t + ih - h;
+    el("path", { d: barPath(cx - bw / 2, yy, bw, h, "up"), fill: color(d, i) }, svg);
+    if (valueLabels && d.label) { const t = el("text", { x: cx, y: yy - 5, "text-anchor": "middle", class: "val-lbl" }, svg); t.textContent = d.label; }
+    if (i % labelEvery === 0) { const t = el("text", { x: cx, y: H - 8, "text-anchor": "middle" }, g); t.textContent = d.k; }
+    const hit = el("rect", { x: m.l + band * i, y: m.t, width: band, height: ih, class: "hit" }, svg);
+    hit.addEventListener("mousemove", ev => showTip(tipFn(d), ev));
+    hit.addEventListener("mouseleave", hideTip);
+  });
+}
+
+// ---------- failure by channel
+function renderFail() {
+  const ms = win();
+  const items = D.channels.map(ch => {
+    const s = sumMonths(ch, ms);
+    return { k: ch, v: 100 * s.failed / s.txns, failed: s.failed, txns: s.txns };
+  });
+  items.forEach(d => d.label = pct(d.v));
+  columns($("#c-fail"), items, {
+    fmt: (v, d) => v.toFixed(d) + "%", color: d => (state.ch === "All" || state.ch === d.k) ? css("--series-1") : css("--deemph"),
+    tipFn: d => `<b>${d.k}</b><br>Failure rate ${pct(d.v, 2)}<br>${d.failed.toLocaleString()} of ${d.txns.toLocaleString()} txns failed`
+  });
+  const ussd = items.find(d => d.k === "USSD"), app = items.find(d => d.k === "App");
+  $("#i-fail").innerHTML = `USSD fails <b>${(ussd.v / app.v).toFixed(1)}×</b> as often as the App (${pct(ussd.v)} vs ${pct(app.v)}). Telco-aggregator reliability is the fix.`;
+  table("#t-fail", ["Channel", "Transactions", "Failed", "Failure rate"], items.map(d => [d.k, d.txns.toLocaleString(), d.failed.toLocaleString(), pct(d.v, 2)]));
+}
+
+// ---------- horizontal bars (single or grouped)
+function hbars(container, cats, series, { fmt, tipFn, max }) {
+  const rowH = series.length > 1 ? 34 : 28, m = { t: 6, r: 52, b: 6, l: 132 };
+  const H = m.t + m.b + rowH * cats.length;
+  const [svg, W] = svgFor(container, H);
+  const iw = W - m.l - m.r;
+  const mx = max || niceMax(Math.max(...series.flatMap(s => s.values)) * 1.05);
+  const barH = series.length > 1 ? 11 : 16, gap = 2;
+  cats.forEach((c, i) => {
+    const y0 = m.t + rowH * i;
+    const t = el("text", { x: m.l - 10, y: y0 + rowH / 2 + 4, "text-anchor": "end", class: "lbltext" }, svg); t.textContent = c;
+    const total = series.length * barH + (series.length - 1) * gap;
+    series.forEach((s, j) => {
+      const v = s.values[i], w = iw * v / mx, y = y0 + (rowH - total) / 2 + j * (barH + gap);
+      el("path", { d: barPath(m.l, y, w, barH, "right"), fill: s.color }, svg);
+      const vt = el("text", { x: m.l + w + 6, y: y + barH / 2 + 4, class: "val-lbl" }, svg); vt.textContent = fmt(v);
+    });
+    const hit = el("rect", { x: 0, y: y0, width: W, height: rowH, class: "hit" }, svg);
+    hit.addEventListener("mousemove", ev => showTip(tipFn(i), ev));
+    hit.addEventListener("mouseleave", hideTip);
+  });
+  el("line", { x1: m.l, x2: m.l, y1: m.t, y2: H - m.b, stroke: css("--grid"), "stroke-width": 1 }, svg);
+}
+function legend(container, items) {
+  const d = document.createElement("div"); d.className = "legend";
+  d.innerHTML = items.map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("");
+  container.prepend(d);
+}
+
+// ---------- mix
+function renderMix() {
+  const ms = win(), mix = D.mix[state.ch];
+  const tot = D.types.map(ty => ms.reduce((a, m) => a + mix[m][ty][0], 0));
+  const tpv = D.types.map(ty => ms.reduce((a, m) => a + mix[m][ty][1], 0));
+  const sum = tot.reduce((a, b) => a + b, 0) || 1;
+  const order = D.types.map((t, i) => i).sort((a, b) => tot[b] - tot[a]);
+  const cats = order.map(i => D.types[i]), vals = order.map(i => 100 * tot[i] / sum);
+  hbars($("#c-mix"), cats, [{ values: vals, color: css("--series-1") }], {
+    fmt: v => pct(v), max: niceMax(Math.max(...vals) * 1.15),
+    tipFn: i => `<b>${cats[i]}</b><br>${tot[order[i]].toLocaleString()} txns (${pct(vals[i])})<br>TPV ${naira(tpv[order[i]])}`
+  });
+  table("#t-mix", ["Type", "Transactions", "Share", "TPV"], order.map((k, i) => [D.types[k], tot[k].toLocaleString(), pct(vals[i]), naira(tpv[k])]));
+}
+
+// ---------- fraud by hour
+function renderHour() {
+  const ms = win(), hr = D.hourly[state.ch];
+  const items = Array.from({ length: 24 }, (_, h) => {
+    const n = ms.reduce((a, m) => a + hr[m][h][0], 0), f = ms.reduce((a, m) => a + hr[m][h][1], 0);
+    return { k: String(h).padStart(2, "0"), v: n ? 100 * f / n : 0, n, f };
+  });
+  const top = items.reduce((a, b) => b.v > a.v ? b : a);
+  items.forEach(d => d.label = d === top ? pct(d.v, 2) : "");
+  columns($("#c-hour"), items, {
+    fmt: (v, d) => v.toFixed(d) + "%", labelEvery: 3,
+    color: d => (+d.k < 5) ? css("--series-1") : css("--deemph"),
+    tipFn: d => `<b>${d.k}:00–${d.k}:59</b><br>Fraud rate ${pct(d.v, 2)}<br>${d.f} of ${d.n.toLocaleString()} txns`
+  });
+  const night = items.slice(0, 5), day = items.slice(5);
+  const nr = 100 * night.reduce((a, d) => a + d.f, 0) / Math.max(1, night.reduce((a, d) => a + d.n, 0));
+  const dr = 100 * day.reduce((a, d) => a + d.f, 0) / Math.max(1, day.reduce((a, d) => a + d.n, 0));
+  $("#i-hour").innerHTML = `Overnight (00:00–04:59, highlighted) fraud rate is <b>${pct(nr, 2)}</b> vs <b>${pct(dr, 2)}</b> the rest of the day${dr > 0 ? ` (<b>${(nr / dr).toFixed(1)}×</b>)` : ""}. That supports a night-time limit on new accounts.`;
+  table("#t-hour", ["Hour", "Transactions", "Fraud", "Fraud rate"], items.map(d => [d.k + ":00", d.n.toLocaleString(), d.f, pct(d.v, 2)]));
+}
+
+// ---------- cohort heatmap
+function renderCohort() {
+  const c = $("#c-cohort"), K = 7; // months 0..6
+  const m = { t: 22, r: 8, b: 6, l: 110 };
+  const rowH = 24, H = m.t + m.b + rowH * D.cohorts.length;
+  const [svg, W] = svgFor(c, H);
+  const cw = (W - m.l - m.r) / K;
+  const ramp = css("--seq").split(",").map(s => s.trim());
+  const g = el("g", { class: "axis" }, svg);
+  for (let k = 0; k < K; k++) { const t = el("text", { x: m.l + cw * k + cw / 2, y: 14, "text-anchor": "middle" }, g); t.textContent = "M" + k; }
+  D.cohorts.forEach((co, i) => {
+    const y = m.t + rowH * i;
+    const t = el("text", { x: m.l - 10, y: y + rowH / 2 + 4, "text-anchor": "end", class: "lbltext" }, svg);
+    t.textContent = `${mlabel(co.cohort).replace(/ ’\d\d/, "")} ’${co.cohort.slice(2, 4)} · ${co.size}`;
+    for (let k = 0; k < K; k++) {
+      const v = co.ret[k]; if (v == null) continue;
+      const idx = Math.max(0, Math.min(ramp.length - 1, Math.round(v / 100 * (ramp.length - 1))));
+      const rect = el("rect", { x: m.l + cw * k + 1, y: y + 1, width: cw - 2, height: rowH - 2, rx: 3, fill: ramp[idx], class: "heat-cell" }, svg);
+      const dark = idx >= 6;
+      const tt = el("text", { x: m.l + cw * k + cw / 2, y: y + rowH / 2 + 4, "text-anchor": "middle", "font-size": 11, "font-weight": 600, fill: dark ? "#ffffff" : "#0b0b0b", "pointer-events": "none" }, svg);
+      tt.textContent = cw > 34 ? Math.round(v) + "%" : "";
+      rect.addEventListener("mousemove", ev => showTip(`<b>${mlong(co.cohort)} cohort</b> (${co.size} users)<br>Month ${k}: ${pct(v)} active`, ev));
+      rect.addEventListener("mouseleave", hideTip);
+    }
+  });
+  table("#t-cohort", ["Cohort", "Size", ...Array.from({ length: K }, (_, k) => "M" + k)],
+    D.cohorts.map(co => [co.cohort, co.size, ...co.ret.slice(0, K).map(v => v == null ? "–" : pct(v))]));
+}
+
+// ---------- loans
+function renderLoans() {
+  const L = D.loanBands, c = $("#c-loan");
+  const s1 = css("--series-1"), s2 = css("--series-2");
+  hbars(c, L.map(b => "Score " + b.band), [
+    { name: "Default rate", values: L.map(b => b.defaultRate), color: s1 },
+    { name: "PAR30", values: L.map(b => b.par30), color: s2 }], {
+    fmt: v => pct(v), tipFn: i => `<b>Score ${L[i].band}</b><br>${L[i].loans} loans · ${naira(L[i].disbursed)} disbursed<br>Default rate ${pct(L[i].defaultRate)}<br>PAR30 ${pct(L[i].par30)}<br>Avg monthly rate ${pct(L[i].rate, 2)}`
+  });
+  legend(c, [["Default rate (matured)", s1], ["PAR30", s2]]);
+  table("#t-loan", ["Band", "Loans", "Disbursed", "Default rate", "PAR30", "Avg monthly rate"], L.map(b => [b.band, b.loans, naira(b.disbursed), pct(b.defaultRate), pct(b.par30), pct(b.rate, 2)]));
+}
+
+// ---------- RFM
+function renderRfm() {
+  const R = D.rfm, c = $("#c-rfm");
+  const s1 = css("--series-1"), s2 = css("--series-2");
+  hbars(c, R.map(r => r.segment), [
+    { name: "% of customers", values: R.map(r => r.custPct), color: s1 },
+    { name: "% of TPV", values: R.map(r => r.tpvPct), color: s2 }], {
+    fmt: v => pct(v, 0), tipFn: i => `<b>${R[i].segment}</b><br>${R[i].customers.toLocaleString()} customers (${pct(R[i].custPct)})<br>${pct(R[i].tpvPct)} of TPV`
+  });
+  legend(c, [["% of customers", s1], ["% of TPV", s2]]);
+  table("#t-rfm", ["Segment", "Customers", "% customers", "% TPV"], R.map(r => [r.segment, r.customers.toLocaleString(), pct(r.custPct), pct(r.tpvPct)]));
+}
+
+function renderAll() {
+  $("#asof").textContent = "as of " + new Date(D.asOf + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  renderKpis(); renderTpv(); renderFail(); renderMix(); renderHour(); renderCohort(); renderLoans(); renderRfm();
+}
+
+// ---------- controls
+document.querySelectorAll("#period button").forEach(b => b.addEventListener("click", () => {
+  state.w = +b.dataset.w;
+  document.querySelectorAll("#period button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  renderAll();
+}));
+$("#channel").addEventListener("change", e => { state.ch = e.target.value; renderAll(); });
+$("#theme").addEventListener("click", () => {
+  const root = document.documentElement;
+  const isDark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = isDark ? "light" : "dark";
+  renderAll();
+});
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderAll, 120); });
+renderAll();
+})();
+</script>
+</body>
+</html>
