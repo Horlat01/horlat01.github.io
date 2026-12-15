@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- ✏️ EDIT: replace "Abdullah Olatunji" everywhere in this file (Ctrl/Cmd+F) -->
-<title>Abdullah Olatunji · Fintech Data Analyst</title>
-<meta name="description" content="Fintech data analyst portfolio: SQL, Excel, data visualisation, Python, Apache Airflow and Bash projects on payments, fraud and credit risk.">
-<meta property="og:title" content="Abdullah Olatunji · Fintech Data Analyst">
-<meta property="og:description" content="Payments, fraud & credit-risk analytics: SQL · Excel · Python · Airflow · Bash · Data Viz">
+<title>Abdullah Olatunji · Data Analyst & Application Support Lead</title>
+<meta name="description" content="Data Analyst and Application Support Lead in Lagos. SQL, dbt, Python, Apache Airflow, Bash, Tableau and Excel: pipelines, dashboards and reliable systems.">
+<meta property="og:title" content="Abdullah Olatunji · Data Analyst & Application Support Lead">
+<meta property="og:description" content="Data analysis, ETL pipelines and application support: SQL · Python · Airflow · Bash · Tableau · Excel">
 <meta property="og:image" content="assets/dashboard.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b2545'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='%2334d1bf' font-family='Arial' font-weight='700'>₦</text></svg>">
 <style>
@@ -109,6 +109,17 @@
   .contact-card p { color: #b9c8db; margin: 0 0 18px; font-size: 15px; }
   .contact-card a.btn { background: #34d1bf; color: #0b2545; border: 0; margin: 0 8px 8px 0; }
   .contact-card a.btn.ghost { background: transparent; color: #fff; border: 1px solid #2f4d72; }
+  .timeline { display: grid; gap: 16px; margin-bottom: 18px; }
+  .job { display: grid; grid-template-columns: 170px 1fr; gap: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; }
+  @media (max-width: 640px) { .job { grid-template-columns: 1fr; gap: 6px; } }
+  .job .when { font-size: 13px; font-weight: 600; color: var(--accent-ink); padding-top: 3px; }
+  .job h3 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
+  .job .org { color: var(--ink-3); font-size: 14px; margin: 2px 0 8px; }
+  .job ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 15px; }
+  .job li { margin: 4px 0; }
+  .edu { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { .edu { grid-template-columns: 1fr; } }
+  .contact-card .mail { color: #fff; font-weight: 600; margin: -8px 0 18px; overflow-wrap: anywhere; }
   footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--ink-3); font-size: 13px; }
 </style>
 </head>
@@ -118,6 +129,7 @@
     <a class="logo" href="#"><b>₦</b>Abdullah Olatunji</a>
     <ul>
       <li><a href="#projects">Projects</a></li>
+      <li><a href="#experience">Experience</a></li>
       <li><a href="#skills">Skills</a></li>
       <li><a href="#about">About</a></li>
       <li><a href="#contact">Contact</a></li>
@@ -127,9 +139,9 @@
 
 <header class="hero">
   <div class="wrap">
-    <span class="eyebrow"><i></i>Open to Data Analyst roles · Lagos / Remote</span>
-    <h1>I turn payments data into decisions on <em>growth, fraud and credit risk.</em></h1>
-    <p class="lead">Fintech data analyst working across SQL, Excel, Python, Apache Airflow and Bash. I build everything from the pipeline that lands the data to the dashboard leadership reads.</p>
+    <span class="eyebrow"><i></i>Data Analyst · Application Support Lead · Lagos, Nigeria</span>
+    <h1>I turn raw data into <em>clear decisions</em>, and keep the systems behind them running.</h1>
+    <p class="lead">Data Analyst and Application Support Lead at Payvantage. I build Apache Airflow pipelines, write SQL that answers business questions, keep applications healthy with L1/L2 support, and lead a team of two analysts.</p>
     <div class="cta">
       <a class="btn primary" href="#projects">View projects →</a>
       <a class="btn" href="https://github.com/horlat01" target="_blank" rel="noopener">GitHub</a>
@@ -137,10 +149,10 @@
       <a class="btn" href="assets/Abdullah_Olatunji_CV.pdf" target="_blank" rel="noopener">Download CV</a>
     </div>
     <div class="stats">
-      <div><b>4</b><span>end-to-end projects</span></div>
-      <div><b>125k+</b><span>transactions analysed</span></div>
-      <div><b>31,800</b><span>live Excel formulas</span></div>
-      <div><b>21</b><span>automated tests</span></div>
+      <div><b>40%</b><span>faster issue resolution in application support</span></div>
+      <div><b>6 months</b><span>from NYSC to team lead</span></div>
+      <div><b>2</b><span>junior analysts led</span></div>
+      <div><b>5</b><span>end-to-end portfolio projects</span></div>
     </div>
   </div>
 </header>
@@ -148,7 +160,7 @@
 <section id="projects">
   <div class="wrap">
     <h2>Featured projects</h2>
-    <p class="section-sub">All four use the same fictional Nigerian fintech, <b>NairaFlow</b>, so together they show the full data lifecycle.</p>
+    <p class="section-sub">Five projects built on one fictional payments company, <b>NairaFlow</b> (synthetic data), covering the full data lifecycle from pipeline to dashboard.</p>
 
     <div class="projects">
 
@@ -271,6 +283,82 @@
           </div>
         </div>
       </article>
+      <!-- 5. dbt -->
+      <article class="proj">
+        <div class="visual">
+<div class="code"><span class="c">-- models/marts/finance/fct_transactions.sql</span>
+{{ <span class="f">config</span>(materialized=<span class="s">'incremental'</span>,
+          unique_key=<span class="s">'txn_id'</span>) }}
+
+<span class="k">with</span> txns <span class="k">as</span> (
+  <span class="k">select</span> * <span class="k">from</span> {{ <span class="f">ref</span>(<span class="s">'stg_transactions'</span>) }}
+  {% <span class="k">if</span> <span class="f">is_incremental</span>() %}
+  <span class="k">where</span> txn_at &gt;= (<span class="k">select</span> <span class="f">max</span>(txn_at) - <span class="k">interval</span> <span class="s">'3 days'</span>
+                   <span class="k">from</span> {{ this }})
+  {% <span class="k">endif</span> %}
+)
+<span class="k">select</span> t.*, c.acquisition_channel, m.merchant_category
+<span class="k">from</span> txns t
+<span class="k">join</span> {{ <span class="f">ref</span>(<span class="s">'stg_customers'</span>) }} c <span class="k">using</span> (customer_id)
+
+<span class="c">-- 13 models · 66 data tests · all passing</span></div>
+        </div>
+        <div class="body">
+          <span class="num">Analytics engineering · dbt</span>
+          <h3>dbt Analytics Layer: raw data to tested marts</h3>
+          <p>A dbt project on PostgreSQL that turns raw payments, customer and loan data into documented models for finance, product, risk and merchant teams. It feeds the dashboard and runs in Airflow after the ETL pipeline.</p>
+          <ul>
+            <li>Staging, intermediate and mart layers, with an <b>incremental</b> transaction fact</li>
+            <li><b>66 data tests</b>, including custom generic tests and reconciliation checks</li>
+            <li>Snapshots (SCD2), seeds, macros, exposures, docs and CI on every push</li>
+          </ul>
+          <div class="tags"><span>dbt</span><span>PostgreSQL</span><span>Data modelling</span><span>Data testing</span><span>Airflow</span></div>
+          <div class="links">
+            <a class="btn primary" href="https://github.com/horlat01/payments-dbt-analytics" target="_blank" rel="noopener">View on GitHub ↗</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="wrap">
+    <h2>Experience</h2>
+    <p class="section-sub">Where I've applied these skills day to day.</p>
+    <div class="timeline">
+      <div class="job">
+        <div class="when">Oct 2024 – Present</div>
+        <div>
+          <h3>Team Lead, Application Support / Data Analyst</h3>
+          <div class="org">Payvantage Limited · Lagos</div>
+          <ul>
+            <li>Promoted to team lead within 6 months of NYSC for performance and leadership</li>
+            <li>Lead a team of 2 junior analysts across application support and data operations</li>
+            <li>Build and maintain data pipelines with Apache Airflow, and automate tasks with Bash on Linux</li>
+            <li>Monitor system health and provide L1/L2 application support, cutting issue resolution time by 40%</li>
+            <li>Built SQL dashboards that give management real-time visibility of key business KPIs</li>
+            <li>Work with cross-functional teams to keep data flowing reliably between platforms</li>
+          </ul>
+        </div>
+      </div>
+      <div class="job">
+        <div class="when">Apr 2023 – Jan 2024</div>
+        <div>
+          <h3>Data Analyst Intern</h3>
+          <div class="org">Payvantage Limited · Lagos</div>
+          <ul>
+            <li>Analysed complex datasets with SQL and Python to surface trends behind strategic decisions</li>
+            <li>Built and presented Tableau visualisations that improved stakeholder understanding and buy-in</li>
+            <li>Contributed to a 30% improvement in decision-making efficiency through better reporting</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="edu">
+      <div class="skill"><h4>🎓 Education</h4><p><b>B.Agric, Agricultural Economics &amp; Farm Management</b><br>Federal University of Agriculture, Abeokuta · 2017 – 2023</p></div>
+      <div class="skill"><h4>📜 Certifications</h4><p>Advanced SQL for Data Analysis (Coursera)<br>Tableau 10 A–Z: Hands-On Tableau Training (Udemy)<br>Complete Python Developer (Udemy)</p></div>
     </div>
   </div>
 </section>
@@ -280,12 +368,12 @@
     <h2>Toolkit</h2>
     <p class="section-sub">What I use, and what I use it for.</p>
     <div class="skills">
-      <div class="skill"><h4>🗄 SQL</h4><p>CTEs, window functions, cohort and funnel analysis, schema design, upserts, data-quality assertions. PostgreSQL and SQLite.</p></div>
-      <div class="skill"><h4>📗 Excel</h4><p>Assumption-driven models, SUMIFS/INDEX-MATCH/SUMPRODUCT, Excel Tables, data validation, conditional formatting, charts.</p></div>
-      <div class="skill"><h4>📊 Visualisation</h4><p>Dashboards that lead with the insight. Accessible colour, clear KPIs, interactive filters. JavaScript/SVG, plus Power BI and Tableau.</p></div>
-      <div class="skill"><h4>🐍 Python</h4><p>pandas for cleaning and validation, reproducible data generation, pytest, openpyxl for building workbooks in code.</p></div>
-      <div class="skill"><h4>🌀 Apache Airflow</h4><p>DAG design, TaskFlow API, sensors, task groups, XCom, retries and backfills. Idempotent, observable pipelines.</p></div>
-      <div class="skill"><h4>💻 Bash</h4><p>File ingestion, checksums, schema checks, psql automation, retention/cleanup jobs, strict-mode scripting.</p></div>
+      <div class="skill"><h4>🗄 SQL &amp; dbt</h4><p>KPI dashboards, window functions and cohort analysis. dbt models with tests, incremental loads, snapshots and docs on PostgreSQL.</p></div>
+      <div class="skill"><h4>🐍 Python</h4><p>pandas for analysis, cleaning and validation, automated reporting, pytest, and building Excel workbooks in code.</p></div>
+      <div class="skill"><h4>🌀 Apache Airflow &amp; Bash</h4><p>Scheduled ETL pipelines with retries, sensors and backfills. Bash on Linux for automation, file checks and database jobs.</p></div>
+      <div class="skill"><h4>🛠 Application Support</h4><p>L1/L2 support, system-health monitoring, incident triage and root-cause analysis, working across teams to resolve issues fast.</p></div>
+      <div class="skill"><h4>📊 Visualisation &amp; Excel</h4><p>Tableau dashboards, data storytelling, and Excel models with SUMIFS, INDEX/MATCH, pivot-style summaries and charts.</p></div>
+      <div class="skill"><h4>🤝 Leadership &amp; Communication</h4><p>Leading a small analyst team, presenting findings to stakeholders across departments, and turning numbers into decisions.</p></div>
     </div>
   </div>
 </section>
@@ -294,13 +382,14 @@
   <div class="wrap about">
     <div>
       <h2>About me</h2>
-      <!-- ✏️ EDIT: make this yours: background, years of experience, what you're looking for -->
-      <p>I'm a data analyst focused on fintech: payments, digital lending and fraud. I like questions with money attached, such as <i>why are transactions failing?</i>, <i>which customers are we about to lose?</i> and <i>is this loan book priced for its risk?</i></p>
-      <p>I'm comfortable across the stack. I can write the SQL, build the Excel model, design the dashboard, and engineer the Airflow pipeline that keeps it all fresh. Every project here ends with a clear recommendation, because analysis should change a decision.</p>
+      <p>I'm Abdullah, a Data Analyst and Application Support Lead based in Lagos. My work sits where data and systems meet. I build the pipelines and dashboards that help teams make decisions, and I make sure the applications they depend on stay healthy.</p>
+      <p>At Payvantage I lead a team of two analysts, run Apache Airflow pipelines and Bash automation on Linux, and handle L1/L2 application support. That role helped cut our issue resolution time by 40%. Before that, as a data analyst intern, I used SQL, Python and Tableau to turn complex datasets into reporting that leadership acted on.</p>
+      <p>My background is in Agricultural Economics, which is where I first learned to love numbers that explain real-world behaviour. I'm open to Data Analyst, Analytics Engineer and Application Support roles.</p>
     </div>
     <div class="contact-card" id="contact">
       <h3>Let's talk</h3>
-      <p>Hiring for a data analyst or analytics engineer role? I'd love to hear from you.</p>
+      <p>Hiring for a data analyst, analytics engineer or application support role? I'd love to hear from you.</p>
+      <p class="mail">aolatunji1421@gmail.com</p>
       <!-- ✏️ EDIT: your email + links -->
       <a class="btn" href="mailto:aolatunji1421@gmail.com">Email me</a>
       <a class="btn ghost" href="https://www.linkedin.com/in/abdullah-olatunji" target="_blank" rel="noopener">LinkedIn</a>
@@ -310,7 +399,7 @@
 </section>
 
 <footer>
-  <div class="wrap">© <span id="yr"></span> Abdullah Olatunji · All project data is synthetic and generated for demonstration · Hosted free on GitHub Pages</div>
+  <div class="wrap">© <span id="yr"></span> Abdullah Olatunji · Portfolio project data is synthetic · Hosted free on GitHub Pages</div>
 </footer>
 <script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
 </body>
