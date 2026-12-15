@@ -9,7 +9,7 @@
 <meta property="og:title" content="Abdullah Olatunji · Data Analyst & Application Support Lead">
 <meta property="og:description" content="Data analysis, ETL pipelines and application support: SQL · Python · Airflow · Bash · Tableau · Excel">
 <meta property="og:image" content="assets/dashboard.png">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b2545'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='%2334d1bf' font-family='Arial' font-weight='700'>₦</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b2545'/><text x='16' y='21.5' font-size='14' text-anchor='middle' fill='%2334d1bf' font-family='Arial' font-weight='700' letter-spacing='-0.5'>OA</text></svg>">
 <style>
   :root {
     --bg: #fbfaf7; --surface: #ffffff; --ink: #0d1b2a; --ink-2: #4a5563; --ink-3: #7b8593;
@@ -29,7 +29,7 @@
   nav { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
   nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
   .logo { font-weight: 700; letter-spacing: -.01em; text-decoration: none; display: flex; align-items: center; gap: 10px; }
-  .logo b { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--navy); color: #34d1bf; font-size: 15px; }
+  .logo b { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--navy); color: #34d1bf; font-size: 14px; letter-spacing: -.02em; }
   nav ul { display: flex; gap: 22px; list-style: none; margin: 0; padding: 0; font-size: 14px; }
   nav ul a { text-decoration: none; color: var(--ink-2); }
   nav ul a:hover { color: var(--ink); }
@@ -120,13 +120,18 @@
   .edu { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 860px) { .edu { grid-template-columns: 1fr; } }
   .contact-card .mail { color: #fff; font-weight: 600; margin: -8px 0 18px; overflow-wrap: anywhere; }
+  .about-intro { font-size: 17px; color: var(--ink) !important; }
+  .about-block { border-left: 3px solid var(--accent); padding: 2px 0 2px 16px; margin: 18px 0; }
+  .about-block h3 { margin: 0 0 4px; font-size: 16px; }
+  .about-block p { margin: 0; }
+  .about-close { margin-top: 18px; }
   footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--ink-3); font-size: 13px; }
 </style>
 </head>
 <body>
 <nav>
   <div class="wrap">
-    <a class="logo" href="#"><b>₦</b>Abdullah Olatunji</a>
+    <a class="logo" href="#"><b>OA</b>Abdullah Olatunji</a>
     <ul>
       <li><a href="#projects">Projects</a></li>
       <li><a href="#experience">Experience</a></li>
@@ -382,9 +387,24 @@
   <div class="wrap about">
     <div>
       <h2>About me</h2>
-      <p>I'm Abdullah, a Data Analyst and Application Support Lead based in Lagos. My work sits where data and systems meet. I build the pipelines and dashboards that help teams make decisions, and I make sure the applications they depend on stay healthy.</p>
-      <p>At Payvantage I lead a team of two analysts, run Apache Airflow pipelines and Bash automation on Linux, and handle L1/L2 application support. That role helped cut our issue resolution time by 40%. Before that, as a data analyst intern, I used SQL, Python and Tableau to turn complex datasets into reporting that leadership acted on.</p>
-      <p>My background is in Agricultural Economics, which is where I first learned to love numbers that explain real-world behaviour. I'm open to Data Analyst, Analytics Engineer and Application Support roles.</p>
+      <p class="about-intro">I'm Abdullah, a Lagos-based data analyst who also leads application support. Two roles, one goal: a business that can trust both its numbers and its systems.</p>
+
+      <div class="about-block">
+        <h3>📊 As a data analyst</h3>
+        <p>I take messy, scattered data and turn it into answers people can act on. That means writing SQL that gets to the real question, building KPI dashboards for management, and automating the pipelines that keep reports fresh with Python, Apache Airflow and Bash. I care most about the "so what": every analysis I share ends with a clear recommendation.</p>
+      </div>
+
+      <div class="about-block">
+        <h3>🛠 In application support</h3>
+        <p>I lead a small team that keeps our applications healthy. We monitor systems, triage and resolve L1/L2 issues, and work with other teams to fix root causes, not just symptoms. Along the way we've cut issue resolution time by 40%.</p>
+      </div>
+
+      <div class="about-block">
+        <h3>🔗 Where the two meet</h3>
+        <p>Support shows me how systems behave in real life; analysis shows me where to look. I like using data to spot recurring issues and track how quickly we resolve them. Because I've been on the receiving end of outages, I build pipelines and dashboards to be monitored, reliable and easy to troubleshoot.</p>
+      </div>
+
+      <p class="about-close">Open to <b>Data Analyst</b>, <b>Analytics Engineer</b> and <b>Application Support</b> roles.</p>
     </div>
     <div class="contact-card" id="contact">
       <h3>Let's talk</h3>
